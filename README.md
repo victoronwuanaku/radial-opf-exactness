@@ -78,7 +78,7 @@ The verifier compiles the submission as an unprivileged user inside a sandbox, a
 
 ## What has been run
 
-The proof, source scan, local checker and comparator all passed their runs. The Docker containers, Harbor runs and GitHub Actions workflows have not run yet.
+The proof, source scan, local checker and comparator all passed their runs. The verifier image and both GitHub Actions workflows also passed. The agent image and the Harbor runs have not run yet.
 
 In the table below, `sorryAx` is the axiom Lean records when a file uses `sorry`. Harbor is the framework that runs these tasks, and `harbor lint` checks the task folder against its default rules. An oracle run tests the reference proof through Harbor, and an empty-agent run tests an unsolved task. GitHub Actions workflows are automated scripts that run on GitHub when code is pushed.
 
@@ -95,11 +95,11 @@ In the table below, `sorryAx` is the axiom Lean records when a file uses `sorry`
 | `lake comparator --paranoid` on the reference proof, sandbox off | Run on macOS, 2026-11-28. Accepted in 216 seconds by Lean's kernel and the five external checkers. |
 | `lake comparator` on a second proof by a different route, sandbox off | Run. Accepted. |
 | `lake comparator` on a proof that uses an added axiom, sandbox off | Run. Rejected: `Illegal axiom detected`. |
-| Verifier container, `tests/Dockerfile`, with the sandbox | Not run. |
+| Verifier container, `tests/Dockerfile`, with the sandbox | Run on GitHub Actions, 2026-11-28. The image builds. In the Landlock sandbox under `--paranoid`, the reference proof scores 1 in 33 seconds and the starting file scores 0 on `sorryAx`. |
 | Agent container, `environment/Dockerfile` | Not run. |
 | Oracle and empty-agent runs through Harbor | Not run. |
 | `harbor lint` on the task folder, default rules | Run. No finding. |
-| GitHub Actions workflows | Not run. `lean.yml` builds the proofs. `verifier.yml` builds the verifier image and grades the reference proof and the starting file in the sandbox. Both run on the first push. |
+| GitHub Actions workflows | Run on the first push, 2026-11-28. Both pass. `lean.yml` builds the proofs and checks the axioms. `verifier.yml` builds the verifier image and grades the reference proof and the starting file in the sandbox. |
 
 The container files come from a Terminal-Bench-Science task and have not been built for this task. The Mathlib cache checksum in both Dockerfiles comes from that same task, which pins the same Mathlib commit. A checksum is a short verification code that confirms a downloaded file matches the expected version.
 
