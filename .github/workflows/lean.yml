@@ -1,0 +1,44 @@
+name: Lean
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch the Mathlib build cache
+        working-directory: environment/project
+        run: lake exe cache get
+
+      - name: Build the task as the solver receives it
+        working-directory: environment/project
+        run: lake build
+
+      - name: Build the reference proof and the worked example
+        run: |
+          cp solution/Submission.lean environment/project/RadialOpf/Submission.lean
+          cp tests/NonVacuity.lean environment/project/RadialOpf/NonVacuity.lean
+          cd environment/project
+          lake build RadialOpf.Submission RadialOpf.NonVacuity
+
+      - name: Check the axioms
+        working-directory: environment/project
+        run: |
+          cat > Check.lean <<'LEAN'
+          import RadialOpf.Submission
+          import RadialOpf.NonVacuity
+          #print axioms RadialOpf.socp_exact
+          #print axioms RadialOpf.nonvacuous
+          LEAN
+          lake env lean Check.lean | tee axioms.txt
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' axioms.txt)" = "2"

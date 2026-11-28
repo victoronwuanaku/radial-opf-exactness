@@ -1,0 +1,53 @@
+name: Verifier image
+
+# Builds the verifier image and grades two submissions with it, inside the
+# sandbox: the reference proof must score 1 and the starting file must score 0.
+
+on:
+  push:
+    paths:
+      - "tests/**"
+      - "solution/**"
+      - "environment/project/**"
+      - ".github/workflows/verifier.yml"
+  workflow_dispatch:
+
+jobs:
+  grade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Build the verifier image
+        run: docker build -t radial-opf-verifier tests
+
+      - name: Grade the reference proof
+        run: |
+          mkdir -p out/reference
+          docker run --rm --network none \
+            -v "$PWD/solution/Submission.lean:/root/project/RadialOpf/Submission.lean:ro" \
+            -v "$PWD/out/reference:/logs/verifier" \
+            radial-opf-verifier bash /tests/test.sh || true
+          sudo cat out/reference/reward.txt
+          sudo cat out/reference/comparator-status.json || true
+
+      - name: Grade the starting file
+        run: |
+          mkdir -p out/stub
+          docker run --rm --network none \
+            -v "$PWD/environment/project/RadialOpf/Submission.lean:/root/project/RadialOpf/Submission.lean:ro" \
+            -v "$PWD/out/stub:/logs/verifier" \
+            radial-opf-verifier bash /tests/test.sh || true
+          sudo cat out/stub/reward.txt
+          sudo cat out/stub/comparator-status.json || true
+
+      - name: Check both rewards
+        run: |
+          test "$(sudo cat out/reference/reward.txt | tr -d '[:space:]')" = "1"
+          test "$(sudo cat out/stub/reward.txt | tr -d '[:space:]')" = "0"

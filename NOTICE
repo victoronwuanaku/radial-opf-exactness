@@ -1,0 +1,29 @@
+radial-opf-exactness
+
+This repository follows the task layout of Terminal-Bench-Science
+(https://github.com/harbor-framework/terminal-bench-science), which is
+licensed under the Apache License, Version 2.0.
+
+The following files are adapted from that repository at commit
+48c413db15e310527d11863967db9bec5c3085f0, from
+tasks/mathematical-sciences/formal-mathematics/gen-turan-paths:
+
+  environment/Dockerfile
+  solution/solve.sh
+  tests/Dockerfile
+  tests/test.sh
+  tests/test_proof.py
+  tests/test_verify.py
+  tests/requirements.txt
+  tests/sandbox.c
+  tests/sandbox.sh
+  tests/install-bubblewrap.sh
+  tests/install-landrun.sh
+  tests/SECURITY.md
+  tests/comparator.json
+
+The changes are the module, theorem, path and executable names, the graded
+statement, and the removal of text that described the original task.
+
+The Lean model, the reference proof, the worked example, the task text and
+the remaining files are original to this repository.
